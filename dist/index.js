@@ -1,5 +1,4 @@
 "use strict";
-// Program Kasir Kantin Sederhana
 var __createBinding = (this && this.__createBinding) || (Object.create ? (function(o, m, k, k2) {
     if (k2 === undefined) k2 = k;
     var desc = Object.getOwnPropertyDescriptor(m, k);
@@ -34,6 +33,7 @@ var __importStar = (this && this.__importStar) || (function () {
     };
 })();
 Object.defineProperty(exports, "__esModule", { value: true });
+// Program Kasir Kantin Sederhana
 const readline = __importStar(require("readline"));
 // Membuat input terminal
 const rl = readline.createInterface({
@@ -46,8 +46,11 @@ function input(tanya) {
         rl.question(tanya, resolve);
     });
 }
-async function main() {
-    // Input data pembeli
+// Penyimpanan array transaksi
+let daftarTransaksi = [];
+let idBerikutnya = 1;
+// Fungsi Create: Transaksi baru (pondasi kasir UTS)
+async function tambahTransaksi() {
     const nama = await input("Nama pembeli: ");
     console.log("\n=== MENU KANTIN ===");
     console.log("1. Nasi Goreng - Rp15000");
@@ -55,7 +58,7 @@ async function main() {
     console.log("3. Es Teh      - Rp5000");
     const pilihan = Number(await input("Pilih menu: "));
     const jumlah = Number(await input("Jumlah: "));
-    const member = (await input("Member? (y/n): ")) === "y";
+    const member = (await input("Member? (y/n): ")).toLowerCase() === "y";
     let barang = "";
     let harga = 0;
     // Switch 1: memilih menu
@@ -63,7 +66,6 @@ async function main() {
         case 1:
             barang = "Nasi Goreng";
             harga = 15000;
-            // IF nested
             if (jumlah >= 5 && member) {
                 console.log("Mendapat promo member.");
             }
@@ -71,7 +73,6 @@ async function main() {
         case 2:
             barang = "Mie Goreng";
             harga = 12000;
-            // IF nested
             if (jumlah >= 5 || member) {
                 console.log("Mendapat harga spesial.");
             }
@@ -82,21 +83,18 @@ async function main() {
             break;
         default:
             console.log("Menu tidak tersedia.");
-            rl.close();
             return;
     }
     // Menghitung total
     const subtotal = harga * jumlah;
     let diskon = 0;
-    // IF 1
     if (member && subtotal >= 50000) {
         diskon = 10;
     }
-    // IF 2
     if (!member && subtotal >= 100000) {
         diskon = 5;
     }
-    const potongan = subtotal * diskon / 100;
+    const potongan = (subtotal * diskon) / 100;
     let total = subtotal;
     total -= potongan;
     console.log("\n=== PEMBAYARAN ===");
@@ -104,24 +102,25 @@ async function main() {
     console.log("2. QRIS");
     console.log("3. Debit");
     const metode = Number(await input("Pilih pembayaran: "));
+    let uang = total;
+    let kembalian = 0;
     // Switch 2: memilih pembayaran
     switch (metode) {
         case 1: {
-            const uang = Number(await input("Uang dibayar: Rp"));
-            // IF 3
+            uang = Number(await input("Uang dibayar: Rp"));
             if (uang >= total) {
-                let kembalian = uang;
+                kembalian = uang;
                 kembalian -= total;
                 console.log("Kembalian: Rp" + kembalian);
             }
             else {
                 console.log("Uang tidak cukup.");
+                return;
             }
             break;
         }
         case 2:
             console.log("Pembayaran menggunakan QRIS.");
-            // IF 4
             if (member && total >= 50000) {
                 console.log("Promo QRIS digunakan.");
             }
@@ -131,17 +130,173 @@ async function main() {
             break;
         default:
             console.log("Metode pembayaran tidak tersedia.");
-            rl.close();
             return;
     }
+    // Simpan transaksi ke array
+    daftarTransaksi.push({
+        id: idBerikutnya++,
+        nama,
+        pilihan,
+        barang,
+        harga,
+        jumlah,
+        member,
+        subtotal,
+        diskon,
+        potongan,
+        total,
+        metode,
+        uang,
+        kembalian
+    });
     // Menampilkan struk
     console.log("\n===== STRUK =====");
+    console.log("ID       : #" + (idBerikutnya - 1));
     console.log("Nama     : " + nama);
     console.log("Barang   : " + barang);
     console.log("Jumlah   : " + jumlah);
     console.log("Subtotal : Rp" + subtotal);
     console.log("Diskon   : " + diskon + "%");
     console.log("Total    : Rp" + total);
+}
+// =====================================================================
+// 1. PENGULANGAN FOR — Menampilkan seluruh data transaksi
+// =====================================================================
+function tampilkanData() {
+    console.log("\n=== DAFTAR TRANSAKSI ===");
+    if (daftarTransaksi.length === 0) {
+        console.log("Belum ada data transaksi.");
+        return;
+    }
+    for (let i = 0; i < daftarTransaksi.length; i++) {
+        const trx = daftarTransaksi[i];
+        if (!trx)
+            continue;
+        console.log(`${i + 1}. [ID: ${trx.id}] ${trx.nama} | ${trx.barang} x${trx.jumlah} | Total: Rp${trx.total}`);
+    }
+}
+// =====================================================================
+// 2. PENGULANGAN FOR...OF + ARRAY FILTER (SEARCH) — Pencarian nama pembeli
+// =====================================================================
+async function cariData() {
+    console.log("\n=== CARI TRANSAKSI ===");
+    if (daftarTransaksi.length === 0) {
+        console.log("Belum ada data transaksi.");
+        return;
+    }
+    const kataKunci = (await input("Masukkan nama pembeli: ")).toLowerCase();
+    // Operasi Array filter(): menyaring elemen array yang namanya cocok
+    const hasilFilter = daftarTransaksi.filter((trx) => trx.nama.toLowerCase().includes(kataKunci));
+    if (hasilFilter.length === 0) {
+        console.log("Data tidak ditemukan.");
+        return;
+    }
+    for (const trx of hasilFilter) {
+        console.log(`- [ID: ${trx.id}] ${trx.nama} | ${trx.barang} x${trx.jumlah} | Total: Rp${trx.total}`);
+    }
+}
+async function ubahData() {
+    console.log("\n=== UBAH JUMLAH TRANSAKSI ===");
+    if (daftarTransaksi.length === 0) {
+        console.log("Belum ada data transaksi.");
+        return;
+    }
+    tampilkanData();
+    const idCari = Number(await input("Masukkan ID transaksi yang ingin diubah: "));
+    const trx = daftarTransaksi.find((item) => item.id === idCari);
+    if (!trx) {
+        console.log("ID transaksi tidak ditemukan.");
+        return;
+    }
+    const jumlahBaru = Number(await input(`Jumlah baru untuk ${trx.barang} (sebelumnya ${trx.jumlah}): `));
+    if (isNaN(jumlahBaru) || jumlahBaru <= 0) {
+        console.log("Jumlah tidak valid.");
+        return;
+    }
+    const subtotalBaru = trx.harga * jumlahBaru;
+    let diskonBaru = 0;
+    if (trx.member && subtotalBaru >= 50000) {
+        diskonBaru = 10;
+    }
+    if (!trx.member && subtotalBaru >= 100000) {
+        diskonBaru = 5;
+    }
+    const potonganBaru = (subtotalBaru * diskonBaru) / 100;
+    const totalBaru = subtotalBaru - potonganBaru;
+    if (trx.metode === 1) {
+        const uangBaru = Number(await input(`Total baru Rp${totalBaru} | Uang dibayar: Rp`));
+        if (uangBaru < totalBaru) {
+            console.log("Uang tidak cukup. Perubahan dibatalkan.");
+            return;
+        }
+        trx.uang = uangBaru;
+        trx.kembalian = uangBaru - totalBaru;
+    }
+    else {
+        trx.uang = totalBaru;
+        trx.kembalian = 0;
+    }
+    trx.jumlah = jumlahBaru;
+    trx.subtotal = subtotalBaru;
+    trx.diskon = diskonBaru;
+    trx.potongan = potonganBaru;
+    trx.total = totalBaru;
+    console.log(`Transaksi #${trx.id} berhasil diperbarui! Total baru: Rp${trx.total}`);
+}
+async function hapusData() {
+    console.log("\n=== HAPUS TRANSAKSI ===");
+    if (daftarTransaksi.length === 0) {
+        console.log("Belum ada data transaksi.");
+        return;
+    }
+    tampilkanData();
+    const idHapus = Number(await input("Masukkan ID transaksi yang ingin dihapus: "));
+    const indeks = daftarTransaksi.findIndex((item) => item.id === idHapus);
+    if (indeks === -1) {
+        console.log("ID transaksi tidak ditemukan.");
+        return;
+    }
+    daftarTransaksi.splice(indeks, 1);
+    console.log(`Transaksi #${idHapus} berhasil dihapus.`);
+}
+// =====================================================================
+// 3. PENGULANGAN DO...WHILE — Mengulang Menu Utama
+// =====================================================================
+async function main() {
+    let menu;
+    do {
+        console.log("\n=== PROGRAM KASIR KANTIN ===");
+        console.log("1. Transaksi Baru (Create)");
+        console.log("2. Tampilkan Semua Transaksi (Read)");
+        console.log("3. Cari Transaksi (Search)");
+        console.log("4. Ubah Jumlah Transaksi (Update)");
+        console.log("5. Hapus Transaksi (Delete)");
+        console.log("0. Keluar");
+        menu = Number(await input("Pilih transaksi: "));
+        switch (menu) {
+            case 1:
+                await tambahTransaksi();
+                break;
+            case 2:
+                tampilkanData();
+                break;
+            case 3:
+                await cariData();
+                break;
+            case 4:
+                await ubahData();
+                break;
+            case 5:
+                await hapusData();
+                break;
+            case 0:
+                console.log("Program selesai. Terima kasih!");
+                break;
+            default:
+                console.log("Pilihan transaksi tidak valid!");
+                break;
+        }
+    } while (menu !== 0);
     rl.close();
 }
 main();
