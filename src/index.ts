@@ -356,26 +356,37 @@ async function ubahData(): Promise<void> {
     console.log(`Transaksi #${trx.id} berhasil diperbarui! Total baru: Rp${trx.total}`);
 }
 
+// Fungsi Void: Delete (Hapus Data Berdasarkan ID dengan Konfirmasi Y/N)
 async function hapusData(): Promise<void> {
-    console.log("\n=== HAPUS TRANSAKSI ===");
+  console.log("\n=== HAPUS DATA TRANSAKSI ===");
 
-    if (daftarTransaksi.length === 0) {
-        console.log("Belum ada data transaksi.");
-        return;
-    }
+  if (daftarTransaksi.length === 0) {
+    console.log("Belum ada data transaksi yang bisa dihapus.");
+    return;
+  }
 
-    tampilkanData();
-    const idHapus: number = Number(await input("Masukkan ID transaksi yang ingin dihapus: "));
+  const idHapus = Number(await input("Masukkan ID Transaksi yang akan dihapus: "));
+  const indeks = daftarTransaksi.findIndex((item) => item.id === idHapus);
+  const target = indeks !== -1 ? daftarTransaksi[indeks] : undefined;
 
-    const indeks: number = daftarTransaksi.findIndex((item) => item.id === idHapus);
+  // Kasus tepi: ID tidak ditemukan (sekaligus memastikan 'target' terdefinisi)
+  if (!target) {
+    console.log(`Transaksi dengan ID ${idHapus} tidak ditemukan.`);
+    return;
+  }
 
-    if (indeks === -1) {
-        console.log("ID transaksi tidak ditemukan.");
-        return;
-    }
+  console.log(
+    `Data ditemukan -> [ID: ${target.id}] ${target.nama} | ${target.barang} (${target.jumlah}x) | Total: Rp${target.total}`
+  );
 
+  // Konfirmasi (Y/N)
+  const konfirmasi = await input("Apakah Anda yakin ingin menghapus data ini? (Y/N): ");
+  if (konfirmasi.trim().toUpperCase() === "Y") {
     daftarTransaksi.splice(indeks, 1);
-    console.log(`Transaksi #${idHapus} berhasil dihapus.`);
+    console.log(`Transaksi ID ${idHapus} berhasil dihapus.`);
+  } else {
+    console.log("Penghapusan data dibatalkan.");
+  }
 }
 
 // =====================================================================
@@ -393,7 +404,7 @@ async function main(): Promise<void> {
         console.log("5. Hapus Transaksi (Delete)");
         console.log("0. Keluar");
 
-        menu = Number(await input("Pilih menu: "));
+        menu = Number(await input("Pilih transaksi: "));
 
         switch (menu) {
             case 1:
@@ -415,7 +426,7 @@ async function main(): Promise<void> {
                 console.log("Program selesai. Terima kasih!");
                 break;
             default:
-                console.log("Pilihan menu tidak valid!");
+                console.log("Pilihan transaksi tidak valid!");
                 break;
         }
     } while (menu !== 0);
