@@ -263,34 +263,73 @@ function tampilkanData(): void {
     }
 }
 
-// =====================================================================
-// 2. PENGULANGAN FOR...OF + ARRAY FILTER (SEARCH) — Pencarian nama pembeli
-// =====================================================================
 async function cariData(): Promise<void> {
-    console.log("\n=== CARI TRANSAKSI ===");
+ while (true) {
+        console.log("\n=== PENCARIAN MENU ===");
+        console.log("1. Cari berdasarkan kata kunci");
+        console.log("2. Filter berdasarkan kategori");
+        console.log("3. Filter berdasarkan rentang harga");
+        console.log("4. Kembali ke menu utama");
 
-    if (daftarTransaksi.length === 0) {
-        console.log("Belum ada data transaksi.");
-        return;
-    }
+        const pilihanCari = await input("Pilih jenis pencarian: ");
 
-    const kataKunci: string = (await input("Masukkan nama pembeli atau ID transaksi: ")).toLowerCase();
+        if (pilihanCari === "1") {
+            const kataKunci = (await input("Masukkan nama pembeli atau ID transaksi: ")).toLowerCase();
 
-    // Operasi Array filter(): menyaring elemen array yang namanya cocok
-    const hasilFilter: Transaksi[] = daftarTransaksi.filter((trx) =>
-    trx.nama.toLowerCase().includes(kataKunci) ||
-    String(trx.id).includes(kataKunci)
-);
+            const hasil = daftarTransaksi.filter((trx) =>
+                trx.nama.toLowerCase().includes(kataKunci) ||
+                String(trx.id).includes(kataKunci)
+            );
 
-    if (hasilFilter.length === 0) {
-        console.log("Data tidak ditemukan.");
-        return;
-    }
+            if (hasil.length === 0) {
+                console.log("Data tidak ditemukan.");
+            } else {
+                hasil.forEach((trx) => cetakStruk(trx));
+            }
 
-    for (const trx of hasilFilter) {
-        console.log(
-            `- [ID: ${trx.id}] ${trx.nama} | ${trx.barang} x${trx.jumlah} | Total: Rp${trx.total}`
-        );
+        } else if (pilihanCari === "2") {
+            console.log("\n=== KATEGORI BARANG ===");
+            console.log("1. Makanan");
+            console.log("2. Minuman");
+
+            const kategori = await input("Pilih kategori: ");
+
+            const hasil = daftarTransaksi.filter((trx) => {
+                if (kategori === "1") {
+                    return trx.barang === "Nasi Goreng" || trx.barang === "Mie Goreng";
+                }
+                if (kategori === "2") {
+                    return trx.barang === "Es Teh";
+                }
+                return false;
+            });
+
+            if (hasil.length === 0) {
+                console.log("Data tidak ditemukan.");
+            } else {
+                hasil.forEach((trx) => cetakStruk(trx));
+            }
+
+        } else if (pilihanCari === "3") {
+            const minimum = Number(await input("Masukkan harga minimum: "));
+            const maksimum = Number(await input("Masukkan harga maksimum: "));
+
+            const hasil = daftarTransaksi.filter((trx) =>
+                trx.harga >= minimum && trx.harga <= maksimum
+            );
+
+            if (hasil.length === 0) {
+                console.log("Data tidak ditemukan.");
+            } else {
+                hasil.forEach((trx) => cetakStruk(trx));
+            }
+
+        } else if (pilihanCari === "4") {
+            return;
+
+        } else {
+            console.log("Pilihan tidak valid.");
+        }
     }
 }
 
