@@ -274,12 +274,13 @@ async function cariData(): Promise<void> {
         return;
     }
 
-    const kataKunci: string = (await input("Masukkan nama pembeli: ")).toLowerCase();
+    const kataKunci: string = (await input("Masukkan nama pembeli atau ID transaksi: ")).toLowerCase();
 
     // Operasi Array filter(): menyaring elemen array yang namanya cocok
     const hasilFilter: Transaksi[] = daftarTransaksi.filter((trx) =>
-        trx.nama.toLowerCase().includes(kataKunci)
-    );
+    trx.nama.toLowerCase().includes(kataKunci) ||
+    String(trx.id).includes(kataKunci)
+);
 
     if (hasilFilter.length === 0) {
         console.log("Data tidak ditemukan.");
