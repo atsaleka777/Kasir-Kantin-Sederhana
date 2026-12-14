@@ -213,34 +213,6 @@ async function tambahTransaksi(): Promise<void> {
 
     // Memanggil fungsi void dengan parameter
     cetakStruk(transaksiBaru);
-
-    // Simpan transaksi ke array
-    daftarTransaksi.push({
-        id: idBerikutnya++,
-        nama,
-        pilihan,
-        barang,
-        harga,
-        jumlah,
-        member,
-        subtotal,
-        diskon,
-        potongan,
-        total,
-        metode,
-        uang,
-        kembalian
-    });
-
-    // Menampilkan struk
-    console.log("\n===== STRUK =====");
-    console.log("ID       : #" + (idBerikutnya - 1));
-    console.log("Nama     : " + nama);
-    console.log("Barang   : " + barang);
-    console.log("Jumlah   : " + jumlah);
-    console.log("Subtotal : Rp" + subtotal);
-    console.log("Diskon   : " + diskon + "%");
-    console.log("Total    : Rp" + total);
 }
 
 // =====================================================================
